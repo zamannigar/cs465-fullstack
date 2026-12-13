@@ -1,18 +1,39 @@
-// JavaScript source code
-const fs = require('fs');
-const path = require('path');
+const tripsEndpoint =
+    `http://localhost:${process.env.PORT || 3000}/api/trips`;
 
-const tripsPath = path.join(__dirname, '../../data/trips.json');
+const options = {
+    method: 'GET',
+    headers: {
+        'Accept': 'application/json'
+    }
+};
 
-const travel = (req, res) => {
-    const trips = JSON.parse(
-        fs.readFileSync(tripsPath, 'utf8')
-    );
+const travel = async (req, res) => {
+    try {
+        const response = await fetch(
+            tripsEndpoint,
+            options
+        );
 
-    res.render('travel', {
-        title: 'Travlr Getaways',
-        trips: trips
-    });
+        if (!response.ok) {
+            throw new Error(
+                `API returned status ${response.status}`
+            );
+        }
+
+        const trips = await response.json();
+
+        res.render('travel', {
+            title: 'Travlr Getaways',
+            trips: trips
+        });
+    } catch (err) {
+        console.error('Error retrieving trips:', err);
+
+        res.status(500).send(
+            'Unable to retrieve trips from the API.'
+        );
+    }
 };
 
 module.exports = {
