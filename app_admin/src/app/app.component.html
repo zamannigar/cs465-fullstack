@@ -1,12 +1,32 @@
 <nav class="navbar navbar-dark bg-dark">
   <div class="container">
+
     <a class="navbar-brand" routerLink="/">
       {{ title }}
     </a>
 
-    <a class="btn btn-success" routerLink="/add-trip">
-      Add Trip
-    </a>
+    <div class="d-flex gap-2">
+
+      <button *ngIf="isLoggedIn()"
+              class="btn btn-success"
+              routerLink="/add-trip">
+        Add Trip
+      </button>
+
+      <button *ngIf="!isLoggedIn()"
+              class="btn btn-outline-light"
+              routerLink="/login">
+        Login
+      </button>
+
+      <button *ngIf="isLoggedIn()"
+              class="btn btn-outline-light"
+              (click)="logout()">
+        Logout
+      </button>
+
+    </div>
+
   </div>
 </nav>
 

@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Trip } from '../models/trip';
+import { AuthenticationService } from './authentication.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,25 +11,47 @@ export class TripDataService {
 
   private apiUrl = 'http://localhost:3000/api/trips';
 
-  constructor(private http: HttpClient) { }
+  constructor(
+    private http: HttpClient,
+    private authenticationService: AuthenticationService
+  ) { }
 
-  getTrips(): Observable<Trip[]> {
+  private getAuthHeaders(): HttpHeaders {
+    const token = this.authenticationService.getToken();
+
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+  }
+
+  public getTrips(): Observable<Trip[]> {
     return this.http.get<Trip[]>(this.apiUrl);
   }
 
-  getTrip(tripCode: string): Observable<Trip[]> {
-    return this.http.get<Trip[]>(`${this.apiUrl}/${tripCode}`);
+  public getTrip(code: string): Observable<Trip[]> {
+    return this.http.get<Trip[]>(`${this.apiUrl}/${code}`);
   }
 
-  addTrip(trip: Trip): Observable<Trip> {
-    return this.http.post<Trip>(this.apiUrl, trip);
+  public addTrip(trip: Trip): Observable<Trip> {
+    return this.http.post<Trip>(
+      this.apiUrl,
+      trip,
+      { headers: this.getAuthHeaders() }
+    );
   }
 
-  updateTrip(trip: Trip): Observable<Trip> {
-    return this.http.put<Trip>(`${this.apiUrl}/${trip.code}`, trip);
+  public updateTrip(trip: Trip): Observable<Trip> {
+    return this.http.put<Trip>(
+      `${this.apiUrl}/${trip.code}`,
+      trip,
+      { headers: this.getAuthHeaders() }
+    );
   }
 
-  deleteTrip(tripCode: string): Observable<unknown> {
-    return this.http.delete(`${this.apiUrl}/${tripCode}`);
+  public deleteTrip(code: string): Observable<any> {
+    return this.http.delete(
+      `${this.apiUrl}/${code}`,
+      { headers: this.getAuthHeaders() }
+    );
   }
 }

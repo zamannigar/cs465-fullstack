@@ -1,0 +1,17 @@
+.login-card {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.card-header {
+  padding: 20px;
+  text-align: center;
+}
+
+.card-body {
+  padding: 30px;
+}
+
+.form-label {
+  font-weight: 500;
+}
